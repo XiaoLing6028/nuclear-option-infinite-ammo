@@ -15,7 +15,7 @@ namespace InfiniteAmmoBepInEx
     {
         public const string PluginGuid    = "com.dablackpantha.infiniteammo";
         public const string PluginName    = "Infinite Ammo";
-        public const string PluginVersion = "1.4.0";
+        public const string PluginVersion = "1.5.0";
 
         // Original mod only acted while this scene was active.
         private const string TargetScene = "GameWorld";
@@ -138,13 +138,16 @@ namespace InfiniteAmmoBepInEx
                 // airframe is clear, then wait out CargoReloadDelay so the last one falling away has
                 // separated. GetAmmoLoaded() reads the live per-weapon state (fired ? 0 : 1) rather
                 // than the cached Ammo field, so this needs no AccountAmmo pre-pass.
+                //
+                // Game v0.35 split "cargo" in two, and the WeaponStation.Cargo flag now means the
+                // OTHER one — see IsDroppable below. Droppable pods are detected by weapon type.
                 bool cargoAloft = false;
                 foreach (var s in aircraft.weaponStations)
-                    if (s != null && s.Cargo && s.GetAmmoLoaded() > 0) { cargoAloft = true; break; }
+                    if (s != null && !s.Cargo && IsDroppable(s) && s.GetAmmoLoaded() > 0) { cargoAloft = true; break; }
 
                 foreach (var ws in aircraft.weaponStations)
                 {
-                    // Cargo stations are NOT skipped: a dropped ammo box / pod is a MountedCargo
+                    // Droppable stations are NOT skipped: a dropped ammo box / pod is a MountedUnit
                     // (a Weapon), and its Rearm override re-enables the jettisoned GameObject and
                     // restores the hardpoint's mass/drag/RCS. Skipping them was why droppables
                     // never came back. It ignores the ammo count and only acts `if (fired)`, so
@@ -153,6 +156,15 @@ namespace InfiniteAmmoBepInEx
                     // in aircraft.fuelTanks) — once released they are gone, and the fuel path just
                     // refills whichever tanks remain on the airframe.
                     if (ws == null) continue;
+
+                    // v0.35: WeaponStation.Cargo now marks the internal cargo bay (UnitCargo — vehicles
+                    // carried inside and driven/dropped out the ramp; WeaponMount validates that a
+                    // Cargo mount's prefab has a UnitCargo). UnitCargo does not override Weapon.Rearm,
+                    // so rearming it is a no-op that still fires Updated() every cycle. Deployed
+                    // vehicles become real units in the world; this mod does not try to respawn them.
+                    if (ws.Cargo) continue;
+
+                    bool droppable = IsDroppable(ws);
 
                     // WeaponStation.Ammo/FullAmmo are CACHED ints. The game only recomputes them
                     // (via AccountAmmo) for a station that is actively firing or selected — and on
@@ -166,7 +178,7 @@ namespace InfiniteAmmoBepInEx
 
                     // Cargo deliberately ignores KeepConsumablesTopped — topping it up mid-salvo is
                     // exactly the collision above.
-                    bool needs = ws.Cargo
+                    bool needs = droppable
                         ? !cargoAloft
                         : (_keepTopped.Value ? ws.Ammo < ws.FullAmmo : ws.Ammo <= 0);
                     if (!needs)
@@ -178,7 +190,7 @@ namespace InfiniteAmmoBepInEx
 
                     string weaponName = WeaponName(ws);
                     float timer;
-                    if (ws.Cargo)
+                    if (droppable)
                     {
                         // Cargo never rearms instantly and does not follow the global ReloadTimer —
                         // it needs separation time. An explicit per-type entry still wins.
@@ -206,23 +218,15 @@ namespace InfiniteAmmoBepInEx
                     // that ever actually matters.
                     ws.Rearm(ws.FullAmmo - before);
 
-                    // Cargo needs two things the game's own Rearm never does. MountedCargo.Rearm
-                    // only re-enables the GameObject, clears `fired` and restores the hardpoint's
-                    // mass/drag/RCS — which is why the pods come back but stay unusable:
-                    //
-                    //  1. MountedCargo.Fire() sets `ammo = 0` and Rearm never puts it back.
-                    //     AccountAmmo() sums the raw `ammo` FIELD, so the station still reports
-                    //     Ammo == 0 and WeaponStation.Ready() (which requires Ammo > 0) refuses it.
-                    //     GetAmmoLoaded() IS overridden correctly (fired ? 0 : 1) — re-derive from it.
-                    //  2. WeaponStation.LaunchMount fires Weapons[weaponIndex] then increments, and
-                    //     bails outright once weaponIndex >= Weapons.Count. WeaponStation.Rearm only
-                    //     rewinds that cursor inside its MountedMissile branch — cargo takes the
-                    //     other branch, so the cursor stays parked past the end and no further drop
-                    //     ever reaches a weapon. This is the one that made cargo single-use.
-                    bool restoredCargo = false;
-                    foreach (var w in ws.Weapons)
-                        if (w is MountedCargo) { w.ammo = w.GetAmmoLoaded(); restoredCargo = true; }
-                    if (restoredCargo)
+                    // Droppables need one thing the game's own Rearm never does.
+                    // WeaponStation.LaunchMount fires Weapons[weaponIndex] then increments, and bails
+                    // outright once weaponIndex >= Weapons.Count. WeaponStation.Rearm only rewinds
+                    // that cursor inside its MountedMissile branch — MountedUnit takes the other
+                    // branch, so the cursor stays parked past the end and no further drop ever
+                    // reaches a weapon. This is what made cargo single-use.
+                    // (Up to v0.34 the class was MountedCargo and its Rearm also left `ammo` at 0,
+                    // which we had to re-derive. v0.35's MountedUnit.Rearm sets ammo = 1 itself.)
+                    if (droppable)
                     {
                         // weaponIndex is private; Rearm restored every pod, so 0 is always correct here.
                         WeaponIndexField?.SetValue(ws, 0);
@@ -354,6 +358,17 @@ namespace InfiniteAmmoBepInEx
         private static string WeaponName(WeaponStation ws)
             => (ws != null && ws.WeaponInfo != null && !string.IsNullOrEmpty(ws.WeaponInfo.weaponName))
                 ? ws.WeaponInfo.weaponName : "Unknown";
+
+        // A droppable ammo box / pod / rail-launched unit: a MountedUnit (named MountedCargo up to
+        // game v0.34). Such a station respawns its pods on the pylon, so it gets the cargo handling
+        // (wait for every droppable to clear, CargoReloadDelay, weaponIndex rewind). In v0.34 these
+        // sat on WeaponStation.Cargo stations; in v0.35 that flag belongs to UnitCargo bays instead.
+        private static bool IsDroppable(WeaponStation ws)
+        {
+            foreach (var w in ws.Weapons)
+                if (w is MountedUnit) return true;
+            return false;
+        }
 
         private static string CmName(Countermeasure cm)
             => (cm != null && !string.IsNullOrEmpty(cm.displayName)) ? cm.displayName : "Unknown";

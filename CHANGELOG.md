@@ -3,6 +3,23 @@
 All notable changes to Infinite Ammo. Versions are the `PluginVersion` in `InfiniteAmmoPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
+## 1.5.0
+
+- **Updated for Nuclear Option 0.35.** 1.4.0 no longer compiles against 0.35 and, as a prebuilt DLL,
+  throws `TypeLoadException` from `Update` every frame, so nothing (weapons, countermeasures, fuel,
+  ECM) is refilled.
+- **`MountedCargo` → `MountedUnit`.** The game renamed the droppable-pod weapon class. Same
+  behaviour (`fired` flag, `ammo = 0` on release, `GetAmmoLoaded() = fired ? 0 : 1`), except that
+  its `Rearm` now restores `ammo = 1` itself, so the mod no longer re-derives it.
+- **Droppable pods are found by weapon type, not by `WeaponStation.Cargo`.** In 0.35 that flag marks
+  the new internal cargo bay (`UnitCargo`: vehicles carried inside and dropped out the ramp), and
+  pods sit on ordinary stations. Keyed on the old flag, the all-clear wait, `CargoReloadDelay` and
+  the `weaponIndex` rewind would no longer have reached the pods, so they would have respawned
+  instantly (and collided) and become single-use again.
+- **Internal cargo bays (`UnitCargo`) are skipped.** The game has no rearm path for them, since
+  deployed vehicles become real units. Calling `Rearm` there did nothing but re-fire the station's
+  update event every `CargoReloadDelay`.
+
 ## 1.4.0
 
 - **New `InfiniteECM` toggle (default on): the capacitor stays pinned at exactly 100%.** The ECM
