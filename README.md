@@ -70,7 +70,7 @@ registry, where this mod is listed.
 1. Install [BepInEx 5](https://github.com/BepInEx/BepInEx/releases) (the **Mono x64** build) into
    your Nuclear Option folder and run the game once so it generates its folders.
 2. Drop `NuclearOption-InfiniteAmmo.dll` (from the
-   [latest release](https://github.com/cosistra/nuclear-option-infinite-ammo/releases/latest)) into
+   [latest release](https://github.com/XiaoLing6028/nuclear-option-infinite-ammo/releases/latest)) into
    `<game>\BepInEx\plugins\InfiniteAmmo\`.
 
 First launch writes the config to `<game>\BepInEx\config\com.dablackpantha.infiniteammo.cfg`.
@@ -127,6 +127,7 @@ Maintainers: [`release.ps1`](release.ps1) builds, tags, and publishes a GitHub r
 
 Original mod concept and MelonLoader implementation by **DaBlackPantha**.
 BepInEx port and extended station/countermeasure coverage by **cosistra**.
+Nuclear Option 0.35 update by **XiaoLing6028**.
 
 ## License
 

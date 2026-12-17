@@ -66,7 +66,7 @@ $csproj      = 'InfiniteAmmoBepInEx.csproj'
 $source      = 'InfiniteAmmoPlugin.cs'
 $dll         = 'bin/Release/NuclearOption-InfiniteAmmo.dll'
 $manifest    = 'NuclearOption-InfiniteAmmo.nomnom.json'
-$repoSlug    = 'cosistra/nuclear-option-infinite-ammo'
+$repoSlug    = 'XiaoLing6028/nuclear-option-infinite-ammo'
 
 function Step($msg) { Write-Host "`n==> $msg" -ForegroundColor Cyan }
 

@@ -10,14 +10,15 @@
   "urls": [
     {
       "name": "info",
-      "url": "https://github.com/cosistra/nuclear-option-infinite-ammo"
+      "url": "https://github.com/XiaoLing6028/nuclear-option-infinite-ammo"
     }
   ],
   "authors": [
     "cosistra",
+    "XiaoLing6028",
     "DaBlackPantha"
   ],
-  "githubOwner": "cosistra",
+  "githubOwner": "XiaoLing6028",
   "githubRepoName": "nuclear-option-infinite-ammo",
   "autoUpdateArtifacts": "True",
   "artifacts": [
