@@ -4,7 +4,7 @@ A **singleplayer-only** [Nuclear Option](https://store.steampowered.com/app/2168
 mod that rearms **all** weapon stations and **all** countermeasure dispensers when they run empty,
 and refuels the aircraft when fuel runs low. BepInEx 5 / Mono plugin.
 
-Originally created by **DaBlackPantha** as a MelonLoader mod. This is a BepInEx 5 port with fixes
+Originally created by **DaBlackPantha** as a MelonLoader mod,now forked from [This repo](https://github.com/cosistra/nuclear-option-infinite-ammo) by cosistra This is a BepInEx 5 port with fixes
 and extended coverage (all stations, all countermeasures, AI-gunner stations, linked guns).
 
 ---
@@ -127,7 +127,7 @@ Maintainers: [`release.ps1`](release.ps1) builds, tags, and publishes a GitHub r
 
 Original mod concept and MelonLoader implementation by **DaBlackPantha**.
 BepInEx port and extended station/countermeasure coverage by **cosistra**.
-Nuclear Option 0.35 update by **XiaoLing6028**.
+Nuclear Option 0.35 update by [XiaoLing6028](https://github.com/XiaoLing6028).
 
 ## License
 
