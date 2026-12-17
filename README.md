@@ -73,13 +73,13 @@ registry, where this mod is listed.
    [latest release](https://github.com/XiaoLing6028/nuclear-option-infinite-ammo/releases/latest)) into
    `<game>\BepInEx\plugins\InfiniteAmmo\`.
 
-First launch writes the config to `<game>\BepInEx\config\com.dablackpantha.infiniteammo.cfg`.
+First launch writes the config to `<game>\BepInEx\config\com.xiaoling6028.infiniteammo.cfg`.
 
 ---
 
 ## Configuration
 
-All settings live in `com.dablackpantha.infiniteammo.cfg` (edit the file, or use
+All settings live in `com.xiaoling6028.infiniteammo.cfg` (edit the file, or use
 BepInEx.ConfigurationManager if you have it installed).
 
 | Key | Default | Description |

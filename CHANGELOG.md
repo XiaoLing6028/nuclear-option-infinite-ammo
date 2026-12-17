@@ -3,6 +3,14 @@
 All notable changes to Infinite Ammo. Versions are the `PluginVersion` in `InfiniteAmmoPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
+## 1.5.1
+
+- **Plugin GUID changed** from `com.dablackpantha.infiniteammo` to `com.xiaoling6028.infiniteammo`,
+  so this fork can be installed or listed alongside cosistra's original without BepInEx skipping
+  one of the two as a duplicate. **The config file is renamed to match** (`com.xiaoling6028.infiniteammo.cfg`):
+  settings from earlier versions do not carry over - copy them across if you want to keep them.
+- No gameplay changes.
+
 ## 1.5.0
 
 - **Updated for Nuclear Option 0.35.** 1.4.0 no longer compiles against 0.35 and, as a prebuilt DLL,

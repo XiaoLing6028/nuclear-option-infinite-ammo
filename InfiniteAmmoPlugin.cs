@@ -13,9 +13,9 @@ namespace InfiniteAmmoBepInEx
     [BepInPlugin(PluginGuid, PluginName, PluginVersion)]
     public class InfiniteAmmoPlugin : BaseUnityPlugin
     {
-        public const string PluginGuid    = "com.dablackpantha.infiniteammo";
+        public const string PluginGuid    = "com.xiaoling6028.infiniteammo";
         public const string PluginName    = "Infinite Ammo";
-        public const string PluginVersion = "1.5.0";
+        public const string PluginVersion = "1.5.1";
 
         // Original mod only acted while this scene was active.
         private const string TargetScene = "GameWorld";
